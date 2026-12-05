@@ -1,0 +1,180 @@
+Host: kali  |  Linux 7.1.5+kali-amd64  |  Python 3.14.7  |  python: /home/kali/cyberlabs/Module1-Network-Attacks-and-Defense/Session1/.venv/bin/python3
+
+================================================================
+$ python3 make_ref_frame.py
+================================================================
+[+] ref_frame.bin        59 bytes
+[+] ref_frame_padded.bin 60 bytes (padded to the 60-byte minimum)
+[*] Read them with:  hexdump -C ref_frame.bin
+
+================================================================
+$ python3 build_frame.py
+================================================================
+[*] built 59 bytes
+    08 00 27 ab cd ef 08 00 27 12 34 56 08 00 45 00 00 2d 1c 46 40 00 40 06 08 7d 0a 00 00 04 0a 00 02 05 c3 50 00 50 00 1a 2b 3c 00 e5 f6 a7 50 18 ff ff 6f 69 00 00 68 65 6c 6c 6f
+[+] MATCH: built_frame.bin is byte-for-byte identical to ref_frame.bin
+IDENTICAL
+
+================================================================
+$ hexdump -C built_frame.bin
+================================================================
+00000000  08 00 27 ab cd ef 08 00  27 12 34 56 08 00 45 00  |..'.....'.4V..E.|
+00000010  00 2d 1c 46 40 00 40 06  08 7d 0a 00 00 04 0a 00  |.-.F@.@..}......|
+00000020  02 05 c3 50 00 50 00 1a  2b 3c 00 e5 f6 a7 50 18  |...P.P..+<....P.|
+00000030  ff ff 6f 69 00 00 68 65  6c 6c 6f                 |..oi..hello|
+0000003b
+
+================================================================
+$ python3 parse_frame.py
+================================================================
+[*] ref_frame.bin: 59 bytes captured
+
+Link  [0:14]  Ethernet
+  destination MAC : 08:00:27:ab:cd:ef
+  source MAC      : 08:00:27:12:34:56
+  EtherType       : 0x0800  -> IPv4
+
+Internet  [14:34]  IPv4
+  version / IHL   : 4 / 5  -> header is 20 bytes
+  DSCP and ECN    : 0x00
+  total length    : 45  -> this header + everything it carries
+  identification  : 0x1c46
+  flags / offset  : 0x4000  (DF)
+  time to live    : 64
+  protocol        : 6  -> TCP
+  header checksum : 0x087d
+  source          : 10.0.0.4
+  destination     : 10.0.2.5
+
+Transport  [34:54]  TCP
+  source port     : 50000
+  destination port: 80  -> hand the data to whatever listens there
+  sequence        : 0x001a2b3c
+  acknowledgment  : 0x00e5f6a7
+  data offset     : 5  -> header is 20 bytes
+  flags           : 0x18  -> ACK+PSH
+  window          : 0xffff
+  checksum        : 0x6f69
+  urgent pointer  : 0x0000
+
+Application  [54:59]  payload
+  5 bytes: b'hello'
+
+================================================================
+$ python3 parse_frame.py ref_frame_padded.bin
+================================================================
+[*] ref_frame_padded.bin: 60 bytes captured
+
+Link  [0:14]  Ethernet
+  destination MAC : 08:00:27:ab:cd:ef
+  source MAC      : 08:00:27:12:34:56
+  EtherType       : 0x0800  -> IPv4
+
+Internet  [14:34]  IPv4
+  version / IHL   : 4 / 5  -> header is 20 bytes
+  DSCP and ECN    : 0x00
+  total length    : 45  -> this header + everything it carries
+  identification  : 0x1c46
+  flags / offset  : 0x4000  (DF)
+  time to live    : 64
+  protocol        : 6  -> TCP
+  header checksum : 0x087d
+  source          : 10.0.0.4
+  destination     : 10.0.2.5
+
+Transport  [34:54]  TCP
+  source port     : 50000
+  destination port: 80  -> hand the data to whatever listens there
+  sequence        : 0x001a2b3c
+  acknowledgment  : 0x00e5f6a7
+  data offset     : 5  -> header is 20 bytes
+  flags           : 0x18  -> ACK+PSH
+  window          : 0xffff
+  checksum        : 0x6f69
+  urgent pointer  : 0x0000
+
+Application  [54:59]  payload
+  5 bytes: b'hello'
+  (1 trailing byte(s) at [59:60] are padding, not payload)
+
+================================================================
+$ python3 ip_checksum.py
+================================================================
+[*] IPv4 header: IHL 5 -> 20 bytes
+    16-bit words (checksum zeroed): 4500 002d 1c46 4000 4006 0000 0a00 0004 0a00 0205
+sum with the checksum field zeroed : 0xf782
+computed checksum                  : 0x087d
+checksum carried in the packet     : 0x087d  -> MATCH
+receiver's sum over the whole header: 0xffff  ->  complement 0x0000  (header intact)
+
+[*] TTL changed to 63, old checksum kept: receiver complement 0x0100 -> REJECTED (looks corrupted)
+after lowering the TTL to 63       : 0x097d  (recomputed — header verifies again)
+
+[*] source forged to 10.0.0.99, checksum recomputed: 0x081e  -> VALID
+[!] A valid checksum only proves the bytes were not corrupted in transit.
+    Anyone who edits the header can recompute it — it is arithmetic, not a signature.
+
+================================================================
+$ python3 make_lab_capture.py
+================================================================
+[+] lab_capture.bin  640 bytes = 5 slots x 128
+    slot 0: 66-byte frame
+    slot 1: 73-byte frame
+    slot 2: 116-byte frame
+    slot 3: 75-byte frame
+    slot 4: 91-byte frame
+
+================================================================
+$ python3 payload_harvester.py
+================================================================
+
+[slot 0] 10.0.0.4:50101 -> 10.0.0.9:21  TCP
+    | USER admin
+    [!] contains 'USER' — in the clear
+
+[slot 1] 10.0.0.4:50101 -> 10.0.0.9:21  TCP
+    | PASS Sup3rS3cr3t!
+    [!] contains 'PASS' — in the clear
+
+[slot 2] 10.0.0.4:50102 -> 10.0.0.9:80  TCP
+    | GET /admin HTTP/1.1
+    | Authorization: Basic YWRtaW46czNjcjN0
+    | 
+    [!] contains 'Authorization:' — in the clear
+    [!] decoded credentials: 'admin:s3cr3t'
+
+[slot 3] 10.0.0.4:50103 -> 10.0.0.53:53  UDP
+    | *............vault.lab.local.....
+
+[slot 4] 10.0.0.4:50104 -> 10.0.0.9:443  TCP
+    | .... ...x..L.c......n..?.%.h...*..HA.
+
+[*] Every byte above came off the wire exactly as the application sent it. Reading it took the headers, and nothing else.
+
+================================================================
+$ python3 exposure_report.py
+================================================================
+slot conversation              proto  bytes  print%  verdict    credential finding
+----------------------------------------------------------------------------------------
+0    10.0.0.4 -> 10.0.0.9:21   TCP       12    100%  CLEARTEXT  [!] USER in the clear
+1    10.0.0.4 -> 10.0.0.9:21   TCP       19    100%  CLEARTEXT  [!] PASS in the clear
+2    10.0.0.4 -> 10.0.0.9:80   TCP       62    100%  CLEARTEXT  [!] Authorization: Basic in the clear
+3    10.0.0.4 -> 10.0.0.53:53  UDP       33     42%  PARTIAL    
+4    10.0.0.4 -> 10.0.0.9:443  TCP       37     30%  opaque     
+
+Summary
+  4 of 5 conversations gave up something readable
+  3 carried credentials in the clear, on ports: 21, 21, 80
+  1 resisted the tool — only traffic encrypted before it was sent (TLS) does,
+  and that is rare here because FTP, HTTP and DNS never encrypt anything.
+[*] Fix: stop sending it in the clear — FTPS/SFTP, HTTPS (TLS), DNS over TLS/HTTPS.
+
+================================================================
+$ strings -n 4 lab_capture.bin
+================================================================
+USER admin
+PASS Sup3rS3cr3t!
+GET /admin HTTP/1.1
+Authorization: Basic YWRtaW46czNjcjN0
+vault
+local
