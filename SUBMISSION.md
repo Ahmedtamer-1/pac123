@@ -134,7 +134,3 @@ The checksum is a **16-bit one's-complement sum**: zero the checksum field, add 
 - Each header names the next protocol (EtherType → protocol → port), and lengths must be read from the headers, never hard-coded (options and padding break assumptions).
 - The IPv4 checksum detects accidental corruption only — it is not a security control.
 - Unencrypted protocols expose credentials to anyone on the path; TLS is the defence.
-
-## AI Assistance
-
-_State here how you used AI tools (e.g. "Claude helped complete the TODO sections and draft explanations; I ran, verified and explained every script myself")._
