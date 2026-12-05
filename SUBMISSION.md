@@ -1,6 +1,6 @@
 # Network Packet Analysis with Python — Submission
 
-**Name:** _______________________  **Student ID:** _______________________
+**Name:** Ahmed Tamer Mostafa  **Student ID:** 231027913
 
 **Environment:** Kali Linux 2026.3 virtual machine in VirtualBox 7.2.22 (Linux 7.1.5+kali-amd64), Python 3.14.7 in a virtual environment at `~/cyberlabs/Module1-Network-Attacks-and-Defense/Session1/.venv`, standard library only (`struct`, `sys`, `base64`, `hashlib`). Full run output: `outputs_kali.txt`.
 

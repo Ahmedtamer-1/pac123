@@ -14,7 +14,7 @@ Lines in *italics* are what you **say**. `code` lines are what you **type**. Spe
 
 ## 0. Intro (~1 min)
 
-*"Hi, I'm [name], student ID [ID]. This is my packet analysis assignment. I'm working in a Kali Linux virtual machine in VirtualBox, inside a Python virtual environment, and everything uses only Python's standard library — mainly the `struct` module."*
+*"Hi, I'm Ahmed Tamer Mostafa, student ID 231027913. This is my packet analysis assignment. I'm working in a Kali Linux virtual machine in VirtualBox, inside a Python virtual environment, and everything uses only Python's standard library — mainly the `struct` module."*
 
 *"A network packet is just a sequence of bytes. There are no labels or separators — every field sits at an agreed position. In this video I'll do four things: build a frame byte by byte, parse it back apart, check the IPv4 checksum and show why it isn't a security feature, and finally pull cleartext passwords out of a lab capture to show why encryption matters."*
 
